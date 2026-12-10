@@ -277,6 +277,15 @@ If you see **`Timed out after 600s`**, the question needed longer than the
 timeout allowed. Raise it with `--timeout 1800`, or narrow the question down to
 a shorter time range or fewer hosts.
 
+If you see **`server error: ...`** and the tool exits with code `2`, the server
+reported that it could not answer: the run failed, or the question was refused.
+The tool stops waiting as soon as that message arrives, and the server's
+message is in `errors` of the `--json` output. One server error does not end a
+question: `Failed to load MCP tools from ...` says that an external tool server
+could not be reached. The assistant goes on without those tools and the answer
+still comes; the notice is listed in `errors` all the same, so the exit code is
+`2`.
+
 If the answer looks truncated, the assistant streamed a partial reply and then
 stopped. Re-run with `--verbose` to see the tool calls and the stop reason, and
 with `--raw --json` to inspect the full message stream.
