@@ -34,6 +34,13 @@ DEFAULT_TIMEOUT = 600
 CONNECT_TIMEOUT = 30
 MAX_WS_MESSAGE = 10 * 1024 * 1024  # 10 MB
 
+# The one error LogZilla sends that does not end a question: the notice that
+# an external tool server (MCP) could not be reached. It goes out while the
+# assistant is being set up, the assistant works without those tools, and the
+# answer still comes. Every other error is the last message for the question:
+# the run failed, or the question was refused.
+TOOL_NOTICE_PREFIX = "Failed to load MCP tools from"
+
 
 # --------------------------------------------------------------------------
 # Configuration
@@ -471,6 +478,9 @@ class _Session:
             message = data.get("content", "") or "unknown error"
             result.errors.append(message)
             report(f"server error: {message}", level="warn")
+            # Nothing follows an error that ends the question, so waiting
+            # on would only run into the timeout.
+            return not message.startswith(TOOL_NOTICE_PREFIX)
 
         elif msg_type == "message":
             result.answer = data.get("content", "")
